@@ -23,10 +23,58 @@ python hardware/enclosure/enclosure.py          # writes to drawings/
 
 Seen from the front, left to right: the carrier with the ESP32-S3, the relay module, the 18650 bay. The TP4056 pocket is behind the relay module.
 
-- **Front panel:** window for the DUT connector (IDC 2×7) the size of its shroud; a low slot at the height of the relay terminals' wire entries.
+- **Front panel:** window for the DUT connector (IDC 2×7) the size of its shroud, with "1" and "14" engraved at its corners; a low slot at the height of the relay terminals' wire entries.
 - **Back panel:** one USB-C port cut-out for each ESP32-S3 port and one for the charger. Each is a 10.5 × 4.5 mm slot for the plug's metal shell, inside a 13.5 × 7.5 × 1.6 mm recess for the plug's overmold, so the plug reaches a port that sits behind the wall.
 - **Lid:** vent slots over the ESP32-S3.
 - **Side walls:** three vent slots on each side.
+
+## Connecting a device under test
+
+Signals go through the DUT connector; power goes through the relays. One ribbon cable runs from the enclosure to an adapter made for the particular device (pogo-pin jig, breakout, Dupont leads). The enclosure and the cable stay the same for every device.
+
+```
+ PSU +  ──► COM ┐ relay 0 (dut_power)
+            NO ─┴──► PTC fuse ──► DUT power in
+ PSU −  ───────────────────────► DUT GND ◄── fixture GND (ribbon)
+
+ fixture [DUT IDC-14] ══ ribbon ══ [adapter for this DUT] ── DUT signals
+```
+
+### DUT connector pinout
+
+IDC 2×7. Seen from the front: odd pins in the lower row (next to the carrier), even pins in the upper row, pin 1 on the left. The enclosure has "1" engraved at the lower left of the window and "14" at the upper right.
+
+| Pin | Signal | GPIO | Direction | Notes |
+|---|---|---|---|---|
+| 1 | GND | — | | |
+| 2 | `dut_rail` | 1 (ADC0) | ← DUT | DUT 3V3 rail, sensed through the ×2 divider. Used by the relay 0 guard |
+| 3 | UART TX | 17 | → DUT | To DUT RX |
+| 4 | UART RX | 18 | ← DUT | From DUT TX |
+| 5 | GND | — | | |
+| 6 | `dut_reset_n` | 4 | → DUT | 0 holds the DUT in reset; default 1 |
+| 7 | I2C SDA | 8 | ↔ | |
+| 8 | I2C SCL | 9 | → DUT | |
+| 9 | GND | — | | |
+| 10 | `dut_ready` | 6 | ← DUT | DUT drives 1 once booted; pulled down on the fixture |
+| 11 | `aux_out` | 5 | → DUT | |
+| 12 | `spare_in` | 7 | ← DUT | Pulled up on the fixture |
+| 13 | `aux_in` | 2 (ADC1) | ← DUT | No divider: 0 to ~3.1 V |
+| 14 | GND | — | | |
+
+- **No power pin.** The connector carries no 3V3 from the fixture: the DUT is powered only through relay 0, so the fixture can always switch it off.
+- **3.3 V logic only.** Never put 5 V on these pins.
+- **Series resistors (part 9) are required.** When the DUT is off and a fixture line is high (`dut_reset_n` idles at 1, UART TX idles high), current flows into the DUT through its pin protection diodes. The DUT can then half-power itself, and the guard would read a false rail voltage. The resistors limit that current.
+
+### Relay terminals
+
+| Relay | Name | Use |
+|---|---|---|
+| 0 | `dut_power` | DUT power. After switching on, the board reads `dut_rail`; outside 0.5–3.6 V it switches the relay off again and the call returns `GUARD_TRIPPED` (short circuit, overvoltage) |
+| 1 | `aux_power` | No guard. A second supply, a load, or a dry contact that presses a button or closes a jumper on the DUT |
+
+- **Use NO, never NC.** When a run ends, the link drops or the run times out, the board switches every relay off. On NO that leaves the DUT unpowered; on NC it would power it.
+- **Low voltage only,** up to about 24 V DC. The relays are rated for mains; the enclosure is not.
+- **Connect PSU − to the fixture GND.** UART, I2C and the ADC need a common ground.
 
 ## Bill of materials
 
@@ -84,13 +132,11 @@ Seen from the front, left to right: the carrier with the ESP32-S3, the relay mod
 
 1. **Inserts.** Set the inserts with a soldering iron and an insert tip. The wall around the corner insert holes is 1.5 mm thick; do not overheat the inserts there, or the wall bulges.
 2. **Carrier.** Solder the female headers so that the USB end of the ESP32-S3 is flush with the carrier's back edge. Otherwise the USB-C ports do not line up with the slots in the back wall.
-3. **DUT connector.** Mount the IDC header on the front edge of the carrier, under the "DUT" window.
+3. **DUT connector.** Mount the IDC header on the front edge of the carrier, under the "DUT" window, with pin 1 at the lower left as seen from the front (next to the engraved "1"). Shrouded headers mark pin 1 with a triangle.
 4. **Relay module.** Mount it with its screw terminals facing the front wall.
 
 ## Open items
 
 - **ESP32-S3 USB-C port positions.** The slots are placed by `DEVKIT_USB_X` in `enclosure.py`, which is a guess. Measure the centre of each port from the board's left edge (board seen from above, USB end away from you) and regenerate before printing.
-
 - **Wi-Fi antenna.** With USB to the back, the ESP32-S3 antenna sits over the perfboard copper, next to the DUT ribbon cable and the relays. Either cut the carrier away under the antenna (~18 × 8 mm), or use a WROOM-1U board with an external antenna and add an SMA hole.
-- **DUT connector pinout.** Which signal goes to which pin of the IDC 2×7 is not defined anywhere yet. Fix it in the profile or here, and engrave a pin-1 mark on the enclosure.
 - **Power module.** Choose part 15. The charger pocket and a cut-out for the power switch depend on it.
