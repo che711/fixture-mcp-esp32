@@ -1,0 +1,72 @@
+{
+  "tool": "gpio_set",
+  "description": "Drive a fixture GPIO output to 0 or 1. Only pins with mode 'out' from fixture_info are allowed. Idempotent: setting the same level again changes nothing.",
+  "kind": "set",
+  "idempotent": true,
+  "module": null,
+  "answered_by": "board",
+  "timeout": {
+    "base_ms": 200,
+    "plus_param": null,
+    "factor": 1,
+    "text": "200 ms"
+  },
+  "profile_rule": "`pin` must be a GPIO with mode `out` in the profile.",
+  "input": {
+    "additionalProperties": false,
+    "properties": {
+      "pin": {
+        "description": "GPIO number of the fixture board.",
+        "maximum": 48,
+        "minimum": 0,
+        "title": "Pin",
+        "type": "integer"
+      },
+      "level": {
+        "description": "Logic level: 0 = low, 1 = high.",
+        "enum": [
+          0,
+          1
+        ],
+        "title": "Level",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "pin",
+      "level"
+    ],
+    "title": "GpioSetParams",
+    "type": "object"
+  },
+  "output": {
+    "additionalProperties": false,
+    "properties": {
+      "pin": {
+        "title": "Pin",
+        "type": "integer"
+      },
+      "level": {
+        "description": "Level read back after setting.",
+        "enum": [
+          0,
+          1
+        ],
+        "title": "Level",
+        "type": "integer"
+      },
+      "changed": {
+        "description": "False when the pin already had this level.",
+        "title": "Changed",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "pin",
+      "level",
+      "changed"
+    ],
+    "title": "GpioSetResult",
+    "type": "object"
+  }
+}

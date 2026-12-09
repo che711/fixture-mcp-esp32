@@ -1,0 +1,77 @@
+{
+  "tool": "uart_send",
+  "description": "Send text (or hex bytes) to a UART port of the device under test. Appends '\\n' by default.",
+  "kind": "action",
+  "idempotent": false,
+  "module": null,
+  "answered_by": "board",
+  "timeout": {
+    "base_ms": 500,
+    "plus_param": null,
+    "factor": 1,
+    "text": "500 ms"
+  },
+  "profile_rule": "`port` must be declared in the profile; payload bytes (with newline) <= `limits.uart_max_write`.",
+  "input": {
+    "additionalProperties": false,
+    "properties": {
+      "port": {
+        "description": "UART port of the fixture (UART0 is the console).",
+        "enum": [
+          1,
+          2
+        ],
+        "title": "Port",
+        "type": "integer"
+      },
+      "data": {
+        "description": "Text, or hex bytes like '0a1bff' when encoding='hex'.",
+        "maxLength": 512,
+        "minLength": 1,
+        "title": "Data",
+        "type": "string"
+      },
+      "encoding": {
+        "default": "utf8",
+        "description": "How `data` is written.",
+        "enum": [
+          "utf8",
+          "hex"
+        ],
+        "title": "Encoding",
+        "type": "string"
+      },
+      "newline": {
+        "default": true,
+        "description": "Append '\\n' after the data.",
+        "title": "Newline",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "port",
+      "data"
+    ],
+    "title": "UartSendParams",
+    "type": "object"
+  },
+  "output": {
+    "additionalProperties": false,
+    "properties": {
+      "port": {
+        "title": "Port",
+        "type": "integer"
+      },
+      "bytes_sent": {
+        "title": "Bytes Sent",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "port",
+      "bytes_sent"
+    ],
+    "title": "UartSendResult",
+    "type": "object"
+  }
+}

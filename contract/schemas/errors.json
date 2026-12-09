@@ -1,0 +1,60 @@
+{
+  "errors": [
+    {
+      "code": "INVALID_PARAMS",
+      "meaning": "Parameters do not match the tool schema (type, range, unknown field)."
+    },
+    {
+      "code": "UNKNOWN_TOOL",
+      "meaning": "The tool is not in the allowlist, or its module is disabled."
+    },
+    {
+      "code": "NOT_ALLOWED",
+      "meaning": "The pin, relay, port, channel or bus is not declared in the fixture profile."
+    },
+    {
+      "code": "LIMIT_EXCEEDED",
+      "meaning": "The request goes beyond a limit from the profile (length, duration, run time)."
+    },
+    {
+      "code": "GUARD_TRIPPED",
+      "meaning": "A guarded measurement left its safe window; the board switched the output off."
+    },
+    {
+      "code": "TIMEOUT",
+      "meaning": "The call did not finish within its timeout."
+    },
+    {
+      "code": "RUN_EXPIRED",
+      "meaning": "The run time limit passed; the board rolled back to the initial state."
+    },
+    {
+      "code": "NO_SESSION",
+      "meaning": "A tool was called before a session was opened."
+    },
+    {
+      "code": "BUSY",
+      "meaning": "Another client already holds the board."
+    },
+    {
+      "code": "LOW_BATTERY",
+      "meaning": "Battery is too low for this call (power module)."
+    },
+    {
+      "code": "BOARD_UNREACHABLE",
+      "meaning": "The bridge has no working link to the board."
+    },
+    {
+      "code": "PROFILE_MISMATCH",
+      "meaning": "The bridge and the board were built for different fixture profiles."
+    },
+    {
+      "code": "PROTOCOL_ERROR",
+      "meaning": "A malformed message arrived on the wire."
+    },
+    {
+      "code": "INTERNAL",
+      "meaning": "Unexpected failure inside the board or the bridge."
+    }
+  ]
+}

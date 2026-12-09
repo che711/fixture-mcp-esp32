@@ -1,0 +1,290 @@
+{
+  "tool": "fixture_info",
+  "description": "Describe the fixture: GPIO pins with names and modes, relays, UART ports, ADC channels, I2C buses, limits and enabled modules. Call it first to learn what is allowed.",
+  "kind": "read",
+  "idempotent": true,
+  "module": null,
+  "answered_by": "bridge",
+  "timeout": {
+    "base_ms": 200,
+    "plus_param": null,
+    "factor": 1,
+    "text": "200 ms"
+  },
+  "profile_rule": null,
+  "input": {
+    "additionalProperties": false,
+    "properties": {},
+    "title": "FixtureInfoParams",
+    "type": "object"
+  },
+  "output": {
+    "$defs": {
+      "InfoAdc": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "gpio": {
+            "title": "Gpio",
+            "type": "integer"
+          },
+          "divider": {
+            "title": "Divider",
+            "type": "number"
+          }
+        },
+        "required": [
+          "channel",
+          "name",
+          "gpio",
+          "divider"
+        ],
+        "title": "InfoAdc",
+        "type": "object"
+      },
+      "InfoGpio": {
+        "additionalProperties": false,
+        "properties": {
+          "pin": {
+            "title": "Pin",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "in",
+              "out"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "default": {
+            "anyOf": [
+              {
+                "enum": [
+                  0,
+                  1
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Level after rollback (outputs only).",
+            "title": "Default"
+          }
+        },
+        "required": [
+          "pin",
+          "name",
+          "mode",
+          "default"
+        ],
+        "title": "InfoGpio",
+        "type": "object"
+      },
+      "InfoI2c": {
+        "additionalProperties": false,
+        "properties": {
+          "bus": {
+            "title": "Bus",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "freq_hz": {
+            "title": "Freq Hz",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bus",
+          "name",
+          "freq_hz"
+        ],
+        "title": "InfoI2c",
+        "type": "object"
+      },
+      "InfoRelay": {
+        "additionalProperties": false,
+        "properties": {
+          "relay": {
+            "title": "Relay",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "guard": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Safe window checked after switching on, if any.",
+            "title": "Guard"
+          }
+        },
+        "required": [
+          "relay",
+          "name",
+          "guard"
+        ],
+        "title": "InfoRelay",
+        "type": "object"
+      },
+      "InfoUart": {
+        "additionalProperties": false,
+        "properties": {
+          "port": {
+            "title": "Port",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "baud": {
+            "title": "Baud",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "port",
+          "name",
+          "baud"
+        ],
+        "title": "InfoUart",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "fixture": {
+        "description": "Fixture profile name.",
+        "title": "Fixture",
+        "type": "string"
+      },
+      "board": {
+        "title": "Board",
+        "type": "string"
+      },
+      "firmware": {
+        "description": "Firmware (or simulator) version reported by the board.",
+        "title": "Firmware",
+        "type": "string"
+      },
+      "protocol": {
+        "title": "Protocol",
+        "type": "integer"
+      },
+      "profile_hash": {
+        "title": "Profile Hash",
+        "type": "string"
+      },
+      "run_id": {
+        "title": "Run Id",
+        "type": "string"
+      },
+      "tools": {
+        "description": "Tools available in this run.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Tools",
+        "type": "array"
+      },
+      "modules": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Modules",
+        "type": "array"
+      },
+      "gpio": {
+        "items": {
+          "$ref": "#/$defs/InfoGpio"
+        },
+        "title": "Gpio",
+        "type": "array"
+      },
+      "relays": {
+        "items": {
+          "$ref": "#/$defs/InfoRelay"
+        },
+        "title": "Relays",
+        "type": "array"
+      },
+      "uart": {
+        "items": {
+          "$ref": "#/$defs/InfoUart"
+        },
+        "title": "Uart",
+        "type": "array"
+      },
+      "adc": {
+        "items": {
+          "$ref": "#/$defs/InfoAdc"
+        },
+        "title": "Adc",
+        "type": "array"
+      },
+      "i2c": {
+        "items": {
+          "$ref": "#/$defs/InfoI2c"
+        },
+        "title": "I2C",
+        "type": "array"
+      },
+      "limits": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "title": "Limits",
+        "type": "object"
+      }
+    },
+    "required": [
+      "fixture",
+      "board",
+      "firmware",
+      "protocol",
+      "profile_hash",
+      "run_id",
+      "tools",
+      "modules",
+      "gpio",
+      "relays",
+      "uart",
+      "adc",
+      "i2c",
+      "limits"
+    ],
+    "title": "FixtureInfoResult",
+    "type": "object"
+  }
+}

@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+.venv/
+runs/
+
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+runs/
+build/
+dist/

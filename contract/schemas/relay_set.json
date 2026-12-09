@@ -1,0 +1,83 @@
+{
+  "tool": "relay_set",
+  "description": "Switch a relay on or off; relays power the device under test. Idempotent. If the relay has a guard, the board measures the guarded voltage right after switching on and switches the relay off again with GUARD_TRIPPED when the value is outside the safe window.",
+  "kind": "set",
+  "idempotent": true,
+  "module": null,
+  "answered_by": "board",
+  "timeout": {
+    "base_ms": 1000,
+    "plus_param": null,
+    "factor": 1,
+    "text": "1000 ms"
+  },
+  "profile_rule": "`relay` must be declared in the profile.",
+  "input": {
+    "additionalProperties": false,
+    "properties": {
+      "relay": {
+        "description": "Relay number from the fixture profile.",
+        "maximum": 7,
+        "minimum": 0,
+        "title": "Relay",
+        "type": "integer"
+      },
+      "state": {
+        "enum": [
+          "on",
+          "off"
+        ],
+        "title": "State",
+        "type": "string"
+      }
+    },
+    "required": [
+      "relay",
+      "state"
+    ],
+    "title": "RelaySetParams",
+    "type": "object"
+  },
+  "output": {
+    "additionalProperties": false,
+    "properties": {
+      "relay": {
+        "title": "Relay",
+        "type": "integer"
+      },
+      "state": {
+        "enum": [
+          "on",
+          "off"
+        ],
+        "title": "State",
+        "type": "string"
+      },
+      "changed": {
+        "description": "False when the relay already was in this state.",
+        "title": "Changed",
+        "type": "boolean"
+      },
+      "guard_mv": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Guarded voltage measured right after switching on (mV), if the relay has a guard.",
+        "title": "Guard Mv"
+      }
+    },
+    "required": [
+      "relay",
+      "state",
+      "changed"
+    ],
+    "title": "RelaySetResult",
+    "type": "object"
+  }
+}

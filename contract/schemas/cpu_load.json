@@ -1,0 +1,180 @@
+{
+  "tool": "cpu_load",
+  "description": "Run a compute job with a known answer on the fixture's own CPU cores for `seconds` and check every result. Gives a repeatable CPU load and a self-test of the board under load.",
+  "kind": "action",
+  "idempotent": false,
+  "module": "load",
+  "answered_by": "board",
+  "timeout": {
+    "base_ms": 3000,
+    "plus_param": "seconds",
+    "factor": 1000,
+    "text": "seconds x 1000 + 3000 ms"
+  },
+  "profile_rule": "`seconds` <= `limits.cpu_load_max_s`.",
+  "input": {
+    "additionalProperties": false,
+    "properties": {
+      "kind": {
+        "description": "Compute job; each has a known correct answer (see CONTRACT.md).",
+        "enum": [
+          "pi",
+          "sieve",
+          "matmul",
+          "sha256",
+          "fft"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "seconds": {
+        "description": "How long to keep the cores busy.",
+        "maximum": 60,
+        "minimum": 1,
+        "title": "Seconds",
+        "type": "integer"
+      },
+      "cores": {
+        "description": "CPU cores to load.",
+        "items": {
+          "enum": [
+            0,
+            1
+          ],
+          "type": "integer"
+        },
+        "maxItems": 2,
+        "minItems": 1,
+        "title": "Cores",
+        "type": "array",
+        "uniqueItems": true
+      },
+      "cpu_mhz": {
+        "default": 240,
+        "description": "CPU clock during the job.",
+        "enum": [
+          80,
+          160,
+          240
+        ],
+        "title": "Cpu Mhz",
+        "type": "integer"
+      },
+      "precision": {
+        "default": "float",
+        "description": "Number type for pi/matmul/fft. double runs in software and is slower.",
+        "enum": [
+          "float",
+          "double"
+        ],
+        "title": "Precision",
+        "type": "string"
+      }
+    },
+    "required": [
+      "kind",
+      "seconds",
+      "cores"
+    ],
+    "title": "CpuLoadParams",
+    "type": "object"
+  },
+  "output": {
+    "additionalProperties": false,
+    "properties": {
+      "kind": {
+        "enum": [
+          "pi",
+          "sieve",
+          "matmul",
+          "sha256",
+          "fft"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "seconds": {
+        "title": "Seconds",
+        "type": "integer"
+      },
+      "cores": {
+        "items": {
+          "type": "integer"
+        },
+        "title": "Cores",
+        "type": "array"
+      },
+      "cpu_mhz": {
+        "title": "Cpu Mhz",
+        "type": "integer"
+      },
+      "precision": {
+        "enum": [
+          "float",
+          "double"
+        ],
+        "title": "Precision",
+        "type": "string"
+      },
+      "iterations": {
+        "description": "Jobs completed on all cores.",
+        "title": "Iterations",
+        "type": "integer"
+      },
+      "iterations_per_core": {
+        "items": {
+          "type": "integer"
+        },
+        "title": "Iterations Per Core",
+        "type": "array"
+      },
+      "elapsed_ms": {
+        "title": "Elapsed Ms",
+        "type": "integer"
+      },
+      "answer": {
+        "description": "Answer of the last completed job.",
+        "title": "Answer",
+        "type": "string"
+      },
+      "answer_ok": {
+        "description": "Board's own check of every job against the known answer.",
+        "title": "Answer Ok",
+        "type": "boolean"
+      },
+      "errors": {
+        "description": "Jobs whose answer was wrong.",
+        "title": "Errors",
+        "type": "integer"
+      },
+      "reference_match": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Bridge's independent check of `answer` against the reference on the PC.",
+        "title": "Reference Match"
+      }
+    },
+    "required": [
+      "kind",
+      "seconds",
+      "cores",
+      "cpu_mhz",
+      "precision",
+      "iterations",
+      "iterations_per_core",
+      "elapsed_ms",
+      "answer",
+      "answer_ok",
+      "errors"
+    ],
+    "title": "CpuLoadResult",
+    "type": "object"
+  }
+}

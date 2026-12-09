@@ -1,0 +1,82 @@
+{
+  "tool": "power_status",
+  "description": "Battery voltage, charge percent, minutes left and charger state.",
+  "kind": "read",
+  "idempotent": true,
+  "module": "power",
+  "answered_by": "board",
+  "timeout": {
+    "base_ms": 500,
+    "plus_param": null,
+    "factor": 1,
+    "text": "500 ms"
+  },
+  "profile_rule": null,
+  "input": {
+    "additionalProperties": false,
+    "properties": {},
+    "title": "PowerStatusParams",
+    "type": "object"
+  },
+  "output": {
+    "additionalProperties": false,
+    "properties": {
+      "battery_mv": {
+        "title": "Battery Mv",
+        "type": "integer"
+      },
+      "percent": {
+        "maximum": 100,
+        "minimum": 0,
+        "title": "Percent",
+        "type": "integer"
+      },
+      "minutes_left": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Forecast to the deep-sleep threshold; null when unknown.",
+        "title": "Minutes Left"
+      },
+      "charging": {
+        "enum": [
+          "off",
+          "charging",
+          "full"
+        ],
+        "title": "Charging",
+        "type": "string"
+      },
+      "charger_enabled": {
+        "title": "Charger Enabled",
+        "type": "boolean"
+      },
+      "temp_c": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Temp C"
+      }
+    },
+    "required": [
+      "battery_mv",
+      "percent",
+      "minutes_left",
+      "charging",
+      "charger_enabled",
+      "temp_c"
+    ],
+    "title": "PowerStatusResult",
+    "type": "object"
+  }
+}

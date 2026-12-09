@@ -1,0 +1,112 @@
+{
+  "tool": "uart_read",
+  "description": "Read what the device sent on a UART port since the last read. Returns when `until` arrives, `max_bytes` are collected or `timeout_ms` passes. The board buffers UART input all the time, so boot logs are not lost between calls.",
+  "kind": "action",
+  "idempotent": false,
+  "module": null,
+  "answered_by": "board",
+  "timeout": {
+    "base_ms": 500,
+    "plus_param": "timeout_ms",
+    "factor": 1,
+    "text": "timeout_ms + 500 ms"
+  },
+  "profile_rule": "`port` must be declared in the profile.",
+  "input": {
+    "additionalProperties": false,
+    "properties": {
+      "port": {
+        "description": "UART port of the fixture (UART0 is the console).",
+        "enum": [
+          1,
+          2
+        ],
+        "title": "Port",
+        "type": "integer"
+      },
+      "max_bytes": {
+        "default": 1024,
+        "description": "Return at most this many bytes.",
+        "maximum": 4096,
+        "minimum": 1,
+        "title": "Max Bytes",
+        "type": "integer"
+      },
+      "timeout_ms": {
+        "default": 500,
+        "description": "How long to wait for data. 0 = return what is already buffered.",
+        "maximum": 10000,
+        "minimum": 0,
+        "title": "Timeout Ms",
+        "type": "integer"
+      },
+      "until": {
+        "anyOf": [
+          {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Return as soon as this text arrives (it is included in `data`; the rest stays buffered).",
+        "title": "Until"
+      },
+      "encoding": {
+        "default": "utf8",
+        "description": "How `data` is returned.",
+        "enum": [
+          "utf8",
+          "hex"
+        ],
+        "title": "Encoding",
+        "type": "string"
+      }
+    },
+    "required": [
+      "port"
+    ],
+    "title": "UartReadParams",
+    "type": "object"
+  },
+  "output": {
+    "additionalProperties": false,
+    "properties": {
+      "port": {
+        "title": "Port",
+        "type": "integer"
+      },
+      "data": {
+        "title": "Data",
+        "type": "string"
+      },
+      "bytes": {
+        "description": "Number of bytes taken from the buffer.",
+        "title": "Bytes",
+        "type": "integer"
+      },
+      "matched": {
+        "description": "True when `until` was found.",
+        "title": "Matched",
+        "type": "boolean"
+      },
+      "timed_out": {
+        "description": "True when `until` was given and did not arrive in time.",
+        "title": "Timed Out",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "port",
+      "data",
+      "bytes",
+      "matched",
+      "timed_out"
+    ],
+    "title": "UartReadResult",
+    "type": "object"
+  }
+}

@@ -1,0 +1,32 @@
+# Behaviour of the device under test, for the simulator only.
+# Numbers refer to the fixture profile: relay, ADC channel, GPIO pins, UART port, I2C bus.
+# Replace this file with a description of a real device when one is chosen.
+
+name: virtual-dut
+power_relay: 0          # relay that powers the device
+reset_gpio: 4           # fixture output; 0 holds the device in reset
+ready_gpio: 6           # fixture input; the device drives 1 once booted
+uart_port: 1
+i2c_bus: 0
+
+rail:
+  adc: 0                # ADC channel that sees the device 3V3 rail
+  mv: 3300
+  noise_mv: 12
+
+boot:
+  delay_ms: 150         # from power (or reset release) to the boot log
+  log:
+    - "ESP-ROM:esp32s3-20210327"
+    - "I (305) app: virtual-dut v1.0.0"
+    - "I (309) app: sensor at 0x48 ok"
+    - "I (312) app: ready"
+
+commands:               # line received on UART -> line sent back
+  PING: PONG
+  VERSION: virtual-dut v1.0.0
+  STATUS: OK
+unknown_command: ERR unknown command
+reply_delay_ms: 5
+
+i2c_addresses: [0x48, 0x50]
