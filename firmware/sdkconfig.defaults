@@ -1,0 +1,13 @@
+CONFIG_IDF_TARGET="esp32s3"
+
+# 16 MB flash, custom partition table with two OTA slots
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# Roll back to the previous OTA slot if a new image does not confirm itself
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# Task watchdog also covers the idle tasks, so a stuck tool is noticed
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=10

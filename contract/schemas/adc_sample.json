@@ -1,0 +1,80 @@
+{
+  "tool": "adc_sample",
+  "description": "Measure voltage on an ADC channel in millivolts. The divider from the profile is applied, so the value is the voltage at the measured point. Averages `samples` readings.",
+  "kind": "read",
+  "idempotent": true,
+  "module": null,
+  "answered_by": "board",
+  "timeout": {
+    "base_ms": 500,
+    "plus_param": null,
+    "factor": 1,
+    "text": "500 ms"
+  },
+  "profile_rule": "`channel` must be declared in the profile.",
+  "input": {
+    "additionalProperties": false,
+    "properties": {
+      "channel": {
+        "description": "ADC channel number from the fixture profile.",
+        "maximum": 7,
+        "minimum": 0,
+        "title": "Channel",
+        "type": "integer"
+      },
+      "samples": {
+        "default": 8,
+        "description": "How many readings to average.",
+        "maximum": 64,
+        "minimum": 1,
+        "title": "Samples",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "channel"
+    ],
+    "title": "AdcSampleParams",
+    "type": "object"
+  },
+  "output": {
+    "additionalProperties": false,
+    "properties": {
+      "channel": {
+        "title": "Channel",
+        "type": "integer"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "mv": {
+        "description": "Average voltage at the measured point, divider applied (mV).",
+        "title": "Mv",
+        "type": "integer"
+      },
+      "min_mv": {
+        "title": "Min Mv",
+        "type": "integer"
+      },
+      "max_mv": {
+        "title": "Max Mv",
+        "type": "integer"
+      },
+      "samples": {
+        "title": "Samples",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "channel",
+      "name",
+      "mv",
+      "min_mv",
+      "max_mv",
+      "samples"
+    ],
+    "title": "AdcSampleResult",
+    "type": "object"
+  }
+}

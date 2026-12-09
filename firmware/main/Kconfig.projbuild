@@ -1,0 +1,101 @@
+menu "Fixture configuration"
+
+    menu "Network"
+        config FIXTURE_WIFI_SSID
+            string "Wi-Fi SSID"
+            default ""
+
+        config FIXTURE_WIFI_PASSWORD
+            string "Wi-Fi password"
+            default ""
+
+        config FIXTURE_TCP_PORT
+            int "JSON-RPC TCP port"
+            range 1 65535
+            default 3333
+
+        config FIXTURE_AUTH_TOKEN
+            string "Session token"
+            default ""
+            help
+                If not empty, session_open must pass this token.
+                Anyone on the network can drive the fixture without it.
+    endmenu
+
+    menu "Timeouts"
+        config FIXTURE_CMD_TIMEOUT_MS
+            int "Max duration of one command, ms"
+            range 100 60000
+            default 5000
+
+        config FIXTURE_IDLE_TIMEOUT_S
+            int "Session idle timeout, s"
+            range 5 600
+            default 30
+            help
+                No request for this long counts as a lost link:
+                the session is closed and the state is rolled back.
+
+        config FIXTURE_RUN_TIMEOUT_S
+            int "Max duration of one session (run), s"
+            range 10 86400
+            default 1800
+    endmenu
+
+    menu "Pins"
+        config FIXTURE_GPIO_PINS
+            string "GPIO pins allowed for gpio_set / gpio_read"
+            default "4,5,6,7"
+            help
+                Comma-separated GPIO numbers. Anything not listed is rejected.
+
+        config FIXTURE_GPIO_DRIVE_CAP
+            int "Max output drive capability (0 ~5 mA ... 3 ~40 mA)"
+            range 0 3
+            default 1
+
+        config FIXTURE_RELAY_PINS
+            string "Relay control pins (relay 0, 1, ...)"
+            default "15,16"
+
+        config FIXTURE_RELAY_ACTIVE_HIGH
+            bool "Relay is on when the pin is high"
+            default y
+
+        config FIXTURE_RELAY_MAX_ON_S
+            int "Relay auto-off after, s (0 = never)"
+            range 0 86400
+            default 600
+
+        config FIXTURE_ADC_PINS
+            string "ADC input pins (ADC1 only: GPIO1..GPIO10)"
+            default "1,2"
+
+        config FIXTURE_UART_PORT
+            int "UART port to the device under test"
+            range 1 2
+            default 1
+
+        config FIXTURE_UART_TX_PIN
+            int "UART TX pin"
+            default 17
+
+        config FIXTURE_UART_RX_PIN
+            int "UART RX pin"
+            default 18
+
+        config FIXTURE_UART_BAUD
+            int "UART baud rate"
+            default 115200
+
+        config FIXTURE_I2C_SDA_PIN
+            int "I2C SDA pin"
+            default 8
+
+        config FIXTURE_I2C_SCL_PIN
+            int "I2C SCL pin"
+            default 9
+
+    endmenu
+
+endmenu

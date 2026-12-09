@@ -1,0 +1,43 @@
+# Fixture profile: what is wired to the ESP32-S3 and which limits apply.
+# Used by the bridge, the simulator and (stage 3) the firmware.
+# Pin numbers are checked against ESP32-S3 rules: strapping, USB, flash/PSRAM
+# and console pins are refused; ADC must be on ADC1 (GPIO1..10) because of Wi-Fi.
+
+name: fixture-v1
+board: esp32-s3 (16 MB flash)
+
+gpio:
+  - {pin: 4, name: dut_reset_n, mode: out, default: 1, drive_ma: 10}   # 0 holds the device in reset
+  - {pin: 5, name: aux_out, mode: out, default: 0, drive_ma: 10}
+  - {pin: 6, name: dut_ready, mode: in, pull: down}                    # device drives 1 when booted
+  - {pin: 7, name: spare_in, mode: in, pull: up}
+
+relays:
+  - relay: 0
+    name: dut_power
+    gpio: 12
+    active_high: true
+    guard: {adc: 0, min_mv: 500, max_mv: 3600, settle_ms: 30}         # catches a shorted or overvolted rail
+  - relay: 1
+    name: aux_power
+    gpio: 13
+    active_high: true
+
+uart:
+  - {port: 1, name: dut_console, tx: 17, rx: 18, baud: 115200}
+
+adc:
+  - {channel: 0, name: dut_rail, gpio: 1, divider: 2.0}               # 100k/100k divider on the device 3V3 rail
+  - {channel: 1, name: aux_in, gpio: 2, divider: 1.0}
+
+i2c:
+  - {bus: 0, name: dut_i2c, sda: 8, scl: 9, freq_hz: 100000}
+
+limits:
+  max_run_s: 600
+  idle_timeout_s: 10
+  uart_max_write: 256
+  max_drive_ma: 20
+  cpu_load_max_s: 30
+
+modules: [load]

@@ -1,0 +1,63 @@
+{
+  "tool": "i2c_scan",
+  "description": "Scan an I2C bus (addresses 0x08-0x77) and return the addresses that answered.",
+  "kind": "read",
+  "idempotent": true,
+  "module": null,
+  "answered_by": "board",
+  "timeout": {
+    "base_ms": 1000,
+    "plus_param": null,
+    "factor": 1,
+    "text": "1000 ms"
+  },
+  "profile_rule": "`bus` must be declared in the profile.",
+  "input": {
+    "additionalProperties": false,
+    "properties": {
+      "bus": {
+        "default": 0,
+        "description": "I2C bus from the fixture profile.",
+        "enum": [
+          0,
+          1
+        ],
+        "title": "Bus",
+        "type": "integer"
+      }
+    },
+    "title": "I2cScanParams",
+    "type": "object"
+  },
+  "output": {
+    "additionalProperties": false,
+    "properties": {
+      "bus": {
+        "title": "Bus",
+        "type": "integer"
+      },
+      "addresses": {
+        "description": "7-bit addresses that acknowledged, ascending.",
+        "items": {
+          "type": "integer"
+        },
+        "title": "Addresses",
+        "type": "array"
+      },
+      "addresses_hex": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Addresses Hex",
+        "type": "array"
+      }
+    },
+    "required": [
+      "bus",
+      "addresses",
+      "addresses_hex"
+    ],
+    "title": "I2cScanResult",
+    "type": "object"
+  }
+}

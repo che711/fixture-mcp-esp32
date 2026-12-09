@@ -1,0 +1,55 @@
+{
+  "tool": "gpio_read",
+  "description": "Read the level of a fixture GPIO listed in fixture_info. Output pins return their driven level.",
+  "kind": "read",
+  "idempotent": true,
+  "module": null,
+  "answered_by": "board",
+  "timeout": {
+    "base_ms": 200,
+    "plus_param": null,
+    "factor": 1,
+    "text": "200 ms"
+  },
+  "profile_rule": "`pin` must be a GPIO declared in the profile (mode `in` or `out`).",
+  "input": {
+    "additionalProperties": false,
+    "properties": {
+      "pin": {
+        "description": "GPIO number of the fixture board.",
+        "maximum": 48,
+        "minimum": 0,
+        "title": "Pin",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "pin"
+    ],
+    "title": "GpioReadParams",
+    "type": "object"
+  },
+  "output": {
+    "additionalProperties": false,
+    "properties": {
+      "pin": {
+        "title": "Pin",
+        "type": "integer"
+      },
+      "level": {
+        "enum": [
+          0,
+          1
+        ],
+        "title": "Level",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "pin",
+      "level"
+    ],
+    "title": "GpioReadResult",
+    "type": "object"
+  }
+}
