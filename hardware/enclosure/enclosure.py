@@ -57,7 +57,8 @@ LID_CSK_D = 0.0
 # ---------------------------------------------------------------- carrier board
 # Perfboard 60x80 mm. The ESP32-S3 DevKit sits on female headers on it; the
 # voltage divider, pull-ups and the DUT connector are soldered on it too.
-CARRIER = dict(x=2.0, y=1.0, w=60.0, d=80.0, hole_inset=2.5)
+# y puts the devkit's USB-C ports 0.3 mm from the back wall (see DEVKIT_USB_PROTRUDE).
+CARRIER = dict(x=2.0, y=1.2, w=60.0, d=80.0, hole_inset=2.5)
 CARRIER_STANDOFF_H = 6.0
 # Blind holes for M2 heat-set brass inserts (OD ~3.5 mm, length 3-4 mm).
 CARRIER_INSERT_D = 3.2
@@ -70,11 +71,25 @@ DEVKIT_L = 63.5           # measured ESP32-S3 board, along Y (USB end at the bac
 DEVKIT_W = 28.5           # along X
 DEVKIT_X = 8.0            # devkit left edge, from the carrier's left edge
 DEVKIT_HEADER_H = 8.5     # female header height
-DEVKIT_USB_WIN = (28.0, 11.0)  # covers both USB-C ports and cable overmolds
+DEVKIT_PIN_SPACER = 2.5   # plastic strip of the devkit's male pins, rests on the female header
+DEVKIT_PARTS_H = 3.3      # tallest parts on top of the devkit PCB (module shield, USB-C)
+DEVKIT_USB_PROTRUDE = 0.5 # USB-C ports stick out past the devkit's edge by this much
+# USB-C port centres, mm from the devkit's left edge, seen from above with the USB end away
+# from you (as when looking at the enclosure from the front). MEASURE: these are a guess.
+DEVKIT_USB_X = (7.25, 21.25)
+
+# Port cut-out in the back wall: a slot for the plug's metal shell (8.3 x 2.5 mm) and,
+# around it, a recess for the plug's overmold, so the plug reaches the port through the wall.
+PORT_SLOT = (10.5, 4.5)
+PORT_RECESS = (13.5, 7.5)
+PORT_RECESS_DEPTH = 1.6   # leaves 0.8 mm of wall around the slot
 
 # Right-angle 2x7 IDC box header on the carrier's front edge (DUT connector).
 IDC_CENTER_X = 42.0       # from the carrier's left edge
-IDC_WIN = (27.0, 10.5)
+IDC_WIN = (26.2, 9.8)     # shroud 25.4 x 8.9 + clearance
+# Pinout is in hardware/README.md: odd pins in the lower row (next to the carrier), pin 1 on
+# the left as seen from the front. "1" and "14" are engraved next to the window's corners.
+PIN_MARK_SIZE = 3.5
 
 # ---------------------------------------------------------------- relay module
 # Common 2-channel 5 V relay module, 50 x 38.5 mm, 4 x M3 holes, screw terminals
@@ -87,13 +102,13 @@ RELAY_INSERT_D = 4.0
 RELAY_INSERT_DEPTH = 6.7
 RELAY_STANDOFF_OD = 8.0
 INSERT_CHAMFER = 0.5      # lead-in at the top of every standoff hole
-RELAY_TERM_WIN_H = 12.0
+RELAY_TERM_WIN_H = 7.0    # slot at the height of the terminals' wire entries
 
 # ---------------------------------------------------------------- power module bay (future)
 BATT = dict(x=106.5, y=2.0, w=21.5, d=78.0)   # single 18650 holder, ~77 x 21 mm
 BATT_RAIL_H = 4.0
-TP4056 = dict(w=17.5, d=26.5)                 # module sits in a pocket behind the relays
-TP4056_USB_WIN = (12.0, 7.0)
+TP4056 = dict(w=17.5, d=27.5)                 # 26 mm module + room for its USB port sticking out
+TP4056_PCB_T = 1.0                            # module lies on the floor, USB-C on top
 
 # ---------------------------------------------------------------- vents and text
 TEXT_DEPTH = 0.6
@@ -142,6 +157,13 @@ def back_cut(shape2d: CrossSection, cx, cz, depth) -> Manifold:
     """Cut into the back wall, seen from behind: u -> -X, v -> +Z."""
     m = shape2d.extrude(depth + 0.2).rotate((90, 0, 0)).rotate((0, 0, 180))
     return m.translate((cx, OUT_Y - depth - 0.1, cz))
+
+
+def port_cut(cx, cz) -> Manifold:
+    """USB-C port in the back wall: slot through the wall plus an overmold recess outside."""
+    slot = back_cut(rounded_rect_xz(*PORT_SLOT, 1.5), cx, cz, WALL)
+    recess = back_cut(rounded_rect_xz(*PORT_RECESS, 2.5), cx, cz, PORT_RECESS_DEPTH)
+    return slot + recess
 
 
 def tower_centers():
@@ -228,27 +250,36 @@ def build_base() -> Manifold:
     carrier_top = CARRIER_STANDOFF_H + PCB_T
     idc_x = WALL + CARRIER["x"] + IDC_CENTER_X
     w, h = IDC_WIN
-    base -= front_cut(rounded_rect_xz(w, h, 1.0), idc_x, FLOOR + carrier_top - 0.5 + h / 2, WALL)
-    base -= front_cut(text_2d("DUT", 5.0), idc_x, FLOOR + carrier_top + h + 4.5, TEXT_DEPTH)
+    base -= front_cut(rounded_rect_xz(w, h, 1.0), idc_x, FLOOR + carrier_top - 0.3 + h / 2, WALL)
+    base -= front_cut(text_2d("DUT", 5.0), idc_x, FLOOR + carrier_top + h + 4.0, TEXT_DEPTH)
+    win_z0 = FLOOR + carrier_top - 0.3
+    m = PIN_MARK_SIZE
+    base -= front_cut(text_2d("1", m), idc_x - w / 2 - 2.5, win_z0 + m / 2, TEXT_DEPTH)
+    base -= front_cut(text_2d("14", m), idc_x + w / 2 + 3.5, win_z0 + h - m / 2, TEXT_DEPTH)
 
     relay_top = RELAY_STANDOFF_H + PCB_T
     relay_cx = WALL + RELAY["x"] + RELAY["w"] / 2
     rw, rh = RELAY["w"] - 2.0, RELAY_TERM_WIN_H
-    base -= front_cut(rounded_rect_xz(rw, rh, 1.0), relay_cx, FLOOR + relay_top - 0.5 + rh / 2, WALL)
+    base -= front_cut(rounded_rect_xz(rw, rh, 1.0), relay_cx, FLOOR + relay_top + rh / 2, WALL)
     base -= front_cut(text_2d("RELAYS", 4.5), relay_cx, FLOOR + relay_top + rh + 4.0, TEXT_DEPTH)
 
     # ---- back panel
-    devkit_cx = WALL + CARRIER["x"] + DEVKIT_X + DEVKIT_W / 2
-    usb_cz = FLOOR + carrier_top + DEVKIT_HEADER_H + PCB_T + 1.6
-    w, h = DEVKIT_USB_WIN
-    base -= back_cut(rounded_rect_xz(w, h, 2.0), devkit_cx, usb_cz, WALL)
-    # no room above the window: label beside it, away from the corner tower
-    base -= back_cut(text_2d("USB", 4.0), devkit_cx + w / 2 + 7.0, usb_cz, TEXT_DEPTH)
+    devkit_x0 = WALL + CARRIER["x"] + DEVKIT_X
+    port_face = CARRIER["y"] + CARRIER["d"] + DEVKIT_USB_PROTRUDE
+    assert port_face <= INNER_Y - 0.2, "devkit USB ports touch the back wall"
+    devkit_pcb_top = carrier_top + DEVKIT_HEADER_H + DEVKIT_PIN_SPACER + PCB_T
+    assert devkit_pcb_top + DEVKIT_PARTS_H + 1.0 <= INNER_H - LID_LIP_H, "devkit hits the lid lip"
+    usb_cz = FLOOR + devkit_pcb_top + 1.6  # USB-C centre, connector on top of the PCB
+    assert usb_cz - FLOOR + PORT_RECESS[1] / 2 <= INNER_H - 1.5, "USB recess too close to the rim"
+    for px in DEVKIT_USB_X:
+        base -= port_cut(devkit_x0 + px, usb_cz)
+    # no room above the ports: label beside them, away from the corner tower
+    label_x = devkit_x0 + max(DEVKIT_USB_X) + PORT_RECESS[0] / 2 + 7.0
+    base -= back_cut(text_2d("USB", 4.0), label_x, usb_cz, TEXT_DEPTH)
 
-    w, h = TP4056_USB_WIN
-    chg_cz = FLOOR + 0.3 + h / 2  # module lies on the floor; window starts just above it
-    base -= back_cut(rounded_rect_xz(w, h, 1.5), WALL + tcx, chg_cz, WALL)
-    base -= back_cut(text_2d("CHG", 4.0), WALL + tcx, chg_cz + h / 2 + 4.0, TEXT_DEPTH)
+    chg_cz = FLOOR + TP4056_PCB_T + 1.6
+    base -= port_cut(WALL + tcx, chg_cz)
+    base -= back_cut(text_2d("CHG", 4.0), WALL + tcx, chg_cz + PORT_RECESS[1] / 2 + 3.5, TEXT_DEPTH)
 
     # ---- side vents (left wall, next to the ESP32-S3)
     for i in range(3):
